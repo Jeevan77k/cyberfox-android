@@ -59,12 +59,13 @@ class FloatingBotService : Service(), TextToSpeech.OnInitListener {
         const val ACTION_CHANGE_OUTFIT = "com.cyberfox.bot.ACTION_CHANGE_OUTFIT"
         const val EXTRA_OUTFIT_KEY = "outfit_key"
 
-        val OUTFIT_KEYS = listOf("casual_vibe", "cozy_look", "minimal_chic", "chibi_flow")
+        val OUTFIT_KEYS = listOf("burgundy_chibi", "casual_vibe", "cozy_look", "minimal_chic", "chibi_flow")
         val OUTFIT_LABELS = mapOf(
+            "burgundy_chibi" to "Burgundy Chibi",
             "casual_vibe" to "Casual Vibe",
             "cozy_look" to "Cozy Look",
             "minimal_chic" to "Minimal Chic",
-            "chibi_flow" to "Chibi"
+            "chibi_flow" to "Chibi Flow"
         )
         val ELEVENLABS_VOICES = mapOf(
             "el_jessica" to "cgSgspJ2msm6clMCkdW9",
@@ -140,8 +141,8 @@ class FloatingBotService : Service(), TextToSpeech.OnInitListener {
         wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
         val prefs = getSharedPreferences("cyberfox_prefs", MODE_PRIVATE)
-        currentOutfit = prefs.getString("outfit_preset", "casual_vibe") ?: "casual_vibe"
-        if (!OUTFIT_KEYS.contains(currentOutfit)) currentOutfit = "casual_vibe"
+        currentOutfit = prefs.getString("outfit_preset", "burgundy_chibi") ?: "burgundy_chibi"
+        if (!OUTFIT_KEYS.contains(currentOutfit)) currentOutfit = "burgundy_chibi"
 
         loadSpriteAssets(currentOutfit)
         tts = TextToSpeech(this, this)

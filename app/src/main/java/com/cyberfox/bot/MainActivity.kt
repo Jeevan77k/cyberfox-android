@@ -29,8 +29,9 @@ class MainActivity : AppCompatActivity() {
 
     private val executor = Executors.newSingleThreadExecutor()
 
-    private val outfitKeys = listOf("casual_vibe", "cozy_look", "minimal_chic", "chibi_flow")
+    private val outfitKeys = listOf("burgundy_chibi", "casual_vibe", "cozy_look", "minimal_chic", "chibi_flow")
     private val outfitLabels = listOf(
+        "Burgundy Cardigan (3D Chibi)",
         "Casual Vibe (Blue Shirt)",
         "Cozy Look (Navy Jacket)",
         "Minimal Chic (Black Dress)",
@@ -108,7 +109,7 @@ class MainActivity : AppCompatActivity() {
 
         val outfitSpinner = Spinner(this).apply {
             adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, outfitLabels)
-            val cur = prefs.getString("outfit_preset", "casual_vibe") ?: "casual_vibe"
+            val cur = prefs.getString("outfit_preset", "burgundy_chibi") ?: "burgundy_chibi"
             setSelection(outfitKeys.indexOf(cur).coerceAtLeast(0))
         }
 
