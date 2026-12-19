@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -27,9 +30,21 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload CyberFox APK
+      - name: Rename APK for direct download
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/CyberFox-Android.apk
+
+      - name: Upload CyberFox APK (Artifact)
         uses: actions/upload-artifact@v4
         with:
           name: CyberFox-Android-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/CyberFox-Android.apk
           if-no-files-found: error
+
+      - name: Publish Direct APK Release (Mobile Download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: CyberFox Android APK (Latest)
+          body: Direct one-tap APK download for mobile. Includes Burgundy 3D Chibi + 4 AI Flow Bit outfits, live voice input, ElevenLabs TTS, and fast zero-think replies.
+          files: app/build/outputs/apk/debug/CyberFox-Android.apk
+          make_latest: true
