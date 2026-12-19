@@ -69,6 +69,7 @@ class FloatingBotService : Service(), TextToSpeech.OnInitListener {
     private var micButton: Button? = null
 
     private var currentSkin: RobotSkin = RobotSkins.ALL.first()
+    private var currentDesign: String = "hover_orb"
     private val handler = Handler(Looper.getMainLooper())
     private val executor = Executors.newSingleThreadExecutor()
     private val ttsExecutor = Executors.newSingleThreadExecutor()
@@ -84,8 +85,11 @@ class FloatingBotService : Service(), TextToSpeech.OnInitListener {
     private val skinReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == ACTION_CHANGE_SKIN) {
-                val key = intent.getStringExtra(EXTRA_SKIN_KEY) ?: return
-                applySkin(key)
+                intent.getStringExtra(EXTRA_SKIN_KEY)?.let { applySkin(it) }
+                intent.getStringExtra("design_key")?.let { d ->
+                    currentDesign = d
+                    if (::botView.isInitialized) botView.design = d
+                }
             }
         }
     }
@@ -97,6 +101,7 @@ class FloatingBotService : Service(), TextToSpeech.OnInitListener {
 
         val prefs = getSharedPreferences("cyberfox_prefs", MODE_PRIVATE)
         currentSkin = RobotSkins.byKey(prefs.getString("robot_skin", "arctic_cyan"))
+        currentDesign = prefs.getString("robot_design", "hover_orb") ?: "hover_orb"
 
         tts = TextToSpeech(this, this)
         createFloatingBot()
@@ -169,6 +174,16 @@ class FloatingBotService : Service(), TextToSpeech.OnInitListener {
         statusTextView?.text = "Skin: ${currentSkin.label}"
     }
 
+    private fun cycleDesign() {
+        val idx = RobotDesigns.KEYS.indexOf(currentDesign)
+        val next = RobotDesigns.KEYS[(idx + 1) % RobotDesigns.KEYS.size]
+        currentDesign = next
+        getSharedPreferences("cyberfox_prefs", MODE_PRIVATE)
+            .edit().putString("robot_design", next).apply()
+        if (::botView.isInitialized) botView.design = next
+        statusTextView?.text = "Bot: ${RobotDesigns.labelOf(next)}"
+    }
+
     private fun cycleSkin() {
         val idx = RobotSkins.ALL.indexOfFirst { it.key == currentSkin.key }
         val next = RobotSkins.ALL[(idx + 1) % RobotSkins.ALL.size]
@@ -178,6 +193,7 @@ class FloatingBotService : Service(), TextToSpeech.OnInitListener {
     private fun createFloatingBot() {
         botView = RobotAvatarView(this).apply {
             skin = currentSkin
+            design = currentDesign
             state = "idle"
         }
 
@@ -351,11 +367,14 @@ class FloatingBotService : Service(), TextToSpeech.OnInitListener {
         batteryChip.setOnClickListener { checkBattery() }
         val timerChip = makeChipButton("Timer 5m", Color.parseColor("#1E293B"), Color.parseColor("#E2E8F0"))
         timerChip.setOnClickListener { startQuickTimer(5) }
+        val botChip = makeChipButton("Bot", Color.parseColor("#1E293B"), currentSkin.accentGlow)
+        botChip.setOnClickListener { cycleDesign() }
         val skinChip = makeChipButton("Skin", Color.parseColor("#1E293B"), currentSkin.accentGlow)
         skinChip.setOnClickListener { cycleSkin() }
         chipRow.addView(screenChip)
         chipRow.addView(batteryChip)
         chipRow.addView(timerChip)
+        chipRow.addView(botChip)
         chipRow.addView(skinChip)
 
         val input = EditText(this).apply {

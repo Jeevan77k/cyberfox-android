@@ -134,6 +134,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("cyberfox_prefs", MODE_PRIVATE)
         val initialSkin = RobotSkins.byKey(prefs.getString("robot_skin", "arctic_cyan"))
+        val initialDesign = prefs.getString("robot_design", "hover_orb") ?: "hover_orb"
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -147,6 +148,7 @@ class MainActivity : AppCompatActivity() {
         }
         val previewBot = RobotAvatarView(this).apply {
             skin = initialSkin
+            design = initialDesign
             state = "idle"
             layoutParams = LinearLayout.LayoutParams(320, 320).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
@@ -202,6 +204,17 @@ class MainActivity : AppCompatActivity() {
         val skinCard = makeCard()
         skinCard.addView(makeCardTitle("Bot Skin & Voice", initialSkin.accent))
 
+        val designSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, RobotDesigns.LABELS)
+            setSelection(RobotDesigns.KEYS.indexOf(initialDesign).coerceAtLeast(0))
+        }
+        designSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                previewBot.design = RobotDesigns.KEYS[position]
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
         val skinLabels = RobotSkins.ALL.map { it.label }
         val skinSpinner = Spinner(this).apply {
             adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, skinLabels)
@@ -245,6 +258,7 @@ class MainActivity : AppCompatActivity() {
             isChecked = prefs.getBoolean("fast_mode", true)
         }
 
+        skinCard.addView(designSpinner)
         skinCard.addView(skinSpinner)
         skinCard.addView(voiceSpinner)
         skinCard.addView(langSpinner)
@@ -285,6 +299,7 @@ class MainActivity : AppCompatActivity() {
 
         // Wire handlers
         saveBtn.setOnClickListener {
+            val chosenDesign = RobotDesigns.KEYS[designSpinner.selectedItemPosition]
             val chosenSkin = RobotSkins.ALL[skinSpinner.selectedItemPosition].key
             val chosenVoice = voiceKeys[voiceSpinner.selectedItemPosition]
             val chosenLang = langKeys[langSpinner.selectedItemPosition]
@@ -293,6 +308,7 @@ class MainActivity : AppCompatActivity() {
                 .putString("sync_token", tokenInput.text.toString().trim())
                 .putString("gemini_key", keyInput.text.toString().trim())
                 .putString("elevenlabs_key", elKeyInput.text.toString().trim())
+                .putString("robot_design", chosenDesign)
                 .putString("robot_skin", chosenSkin)
                 .putString("voice_preset", chosenVoice)
                 .putString("speech_lang", chosenLang)
@@ -304,6 +320,7 @@ class MainActivity : AppCompatActivity() {
                 Intent(FloatingBotService.ACTION_CHANGE_SKIN)
                     .setPackage(packageName)
                     .putExtra(FloatingBotService.EXTRA_SKIN_KEY, chosenSkin)
+                    .putExtra("design_key", chosenDesign)
             )
             Toast.makeText(this, "Settings saved & skin applied!", Toast.LENGTH_SHORT).show()
         }
