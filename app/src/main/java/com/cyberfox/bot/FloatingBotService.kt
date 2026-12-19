@@ -313,7 +313,7 @@ class FloatingBotService : Service(), TextToSpeech.OnInitListener {
             var cleanReply = res.text
 
             // Execute optional phone action tag if returned
-            val actionRegex = Regex("\[ACTION:([^\]]+)\]")
+            val actionRegex = Regex("""\[ACTION:([^\]]+)\]""")
             val match = actionRegex.find(cleanReply)
             if (match != null) {
                 val tag = match.groupValues[1]

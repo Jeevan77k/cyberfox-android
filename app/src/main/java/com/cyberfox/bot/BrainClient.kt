@@ -93,10 +93,7 @@ object BrainClient {
             """.trimIndent()
 
             val fullUser = if (screenContext.isNotBlank()) {
-                "$text
-
-[Visible Phone Screen Text]:
-${screenContext.take(1800)}"
+                "$text\n\n[Visible Phone Screen Text]:\n${screenContext.take(1800)}"
             } else text
 
             val body = JSONObject().apply {

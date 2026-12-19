@@ -44,10 +44,8 @@ class CyberFoxAccessibilityService : AccessibilityService() {
         if (node == null || depth > 14 || sb.length > 2200) return
         val txt = node.text?.toString()?.trim()
         val desc = node.contentDescription?.toString()?.trim()
-        if (!txt.isNullOrEmpty()) sb.append(txt).append('
-')
-        else if (!desc.isNullOrEmpty()) sb.append(desc).append('
-')
+        if (!txt.isNullOrEmpty()) sb.append(txt).append('\n')
+        else if (!desc.isNullOrEmpty()) sb.append(desc).append('\n')
         for (i in 0 until node.childCount) {
             collectText(node.getChild(i), sb, depth + 1)
         }
