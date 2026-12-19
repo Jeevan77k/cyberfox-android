@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Dark futuristic backdrop -->
+    <path
+        android:fillColor="#0B1220"
+        android:pathData="M0,0h108v108h-108z" />
+    <!-- Antenna -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M52,22h4v12h-4z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,14a6,6 0 1,0 0,12a6,6 0 1,0 0,-12z" />
+    <!-- Side ear pods -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M18,46h8v22h-8z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M82,46h8v22h-8z" />
+    <!-- Rounded white head -->
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M34,32h40a14,14 0 0,1 14,14v24a14,14 0 0,1 -14,14h-40a14,14 0 0,1 -14,-14v-24a14,14 0 0,1 14,-14z" />
+    <!-- Dark LED visor -->
+    <path
+        android:fillColor="#020617"
+        android:pathData="M36,40h36a10,10 0 0,1 10,10v16a10,10 0 0,1 -10,10h-36a10,10 0 0,1 -10,-10v-16a10,10 0 0,1 10,-10z" />
+    <!-- Glowing cyan eyes -->
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M43,49a5,5 0 1,0 0,12a5,5 0 1,0 0,-12z" />
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M65,49a5,5 0 1,0 0,12a5,5 0 1,0 0,-12z" />
+    <!-- Smile -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M47,65 Q54,71 61,65" />
+    <!-- Lower body pill -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M42,88h24a6,6 0 0,1 6,6v2a4,4 0 0,1 -4,4h-28a4,4 0 0,1 -4,-4v-2a6,6 0 0,1 6,-6z" />
+</vector>
