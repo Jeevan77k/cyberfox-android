@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">CyberFox Bot</string>
+    <string name="accessibility_desc">Allows CyberFox to read screen text and tap or navigate apps on your behalf when you ask.</string>
+</resources>
