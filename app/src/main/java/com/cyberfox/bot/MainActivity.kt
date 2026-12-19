@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.widget.AdapterView
@@ -84,13 +85,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun makeInput(hintText: String, value: String): EditText {
+    private fun makeInput(hintText: String, value: String, secret: Boolean = false): EditText {
         return EditText(this).apply {
             hint = hintText
             setText(value)
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#64748B"))
             textSize = 13f
+            if (secret) {
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
             setPadding(24, 20, 24, 20)
             background = GradientDrawable().apply {
                 setColor(Color.parseColor("#0B1220"))
@@ -172,16 +176,24 @@ class MainActivity : AppCompatActivity() {
             "Laptop Sync URL (http://192.168.1.15:8765)",
             prefs.getString("laptop_url", "") ?: ""
         )
+        val tokenInput = makeInput(
+            "Sync Token (from Laptop Tray → Phone Sync)",
+            prefs.getString("sync_token", "") ?: "",
+            secret = true
+        )
         val keyInput = makeInput(
             "Fallback Gemini API Key (optional)",
-            prefs.getString("gemini_key", "") ?: ""
+            prefs.getString("gemini_key", "") ?: "",
+            secret = true
         )
         val elKeyInput = makeInput(
             "ElevenLabs API Key (cute human voice)",
-            prefs.getString("elevenlabs_key", "") ?: ""
+            prefs.getString("elevenlabs_key", "") ?: "",
+            secret = true
         )
         val testSyncBtn = makeButton("Test Windows Laptop Sync", Color.parseColor("#1E293B"), Color.parseColor("#E2E8F0"))
         connCard.addView(laptopInput)
+        connCard.addView(tokenInput)
         connCard.addView(keyInput)
         connCard.addView(elKeyInput)
         connCard.addView(testSyncBtn)
@@ -278,6 +290,7 @@ class MainActivity : AppCompatActivity() {
             val chosenLang = langKeys[langSpinner.selectedItemPosition]
             prefs.edit()
                 .putString("laptop_url", laptopInput.text.toString().trim())
+                .putString("sync_token", tokenInput.text.toString().trim())
                 .putString("gemini_key", keyInput.text.toString().trim())
                 .putString("elevenlabs_key", elKeyInput.text.toString().trim())
                 .putString("robot_skin", chosenSkin)
@@ -297,7 +310,7 @@ class MainActivity : AppCompatActivity() {
 
         testSyncBtn.setOnClickListener {
             val url = laptopInput.text.toString().trim()
-            val token = prefs.getString("sync_token", "") ?: ""
+            val token = tokenInput.text.toString().trim()
             if (url.isEmpty()) {
                 Toast.makeText(this, "Enter your Laptop Sync URL first!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
